@@ -1,9 +1,5 @@
-import { createAnthropic } from '@ai-sdk/anthropic';
+import { getOpenAIModel as getNVIDIAOpenAIModel } from './openai-model';
 
-export function getAnthropicModel(apiKey: string) {
-  const anthropic = createAnthropic({
-    apiKey,
-  });
-
-  return anthropic('claude-3-5-sonnet-20240620');
+export function getOpenAIModel(apiKey: string) {
+  return getNVIDIAOpenAIModel(apiKey);
 }

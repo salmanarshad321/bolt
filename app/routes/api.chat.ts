@@ -38,22 +38,35 @@ async function chatAction({ context, request }: ActionFunctionArgs) {
       },
     };
 
+    console.log('Calling streamText with messages:', JSON.stringify(messages.slice(-1)));
     const result = await streamText(messages, context.cloudflare.env, options);
+    console.log('streamText returned successfully');
 
     stream.switchSource(result.toAIStream());
 
     return new Response(stream.readable, {
       status: 200,
       headers: {
-        contentType: 'text/plain; charset=utf-8',
+        'Content-Type': 'text/plain; charset=utf-8',
       },
     });
-  } catch (error) {
-    console.log(error);
+  } catch (error: unknown) {
+    console.error('Chat API Error:', error);
 
-    throw new Response(null, {
+    if (error instanceof Error) {
+      return new Response(JSON.stringify({ error: error.message }), {
+        status: 500,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+    }
+
+    return new Response(JSON.stringify({ error: 'Internal Server Error' }), {
       status: 500,
-      statusText: 'Internal Server Error',
+      headers: {
+        'Content-Type': 'application/json',
+      },
     });
   }
 }

@@ -10,23 +10,24 @@ export default defineConfig((config) => {
     build: {
       target: 'esnext',
     },
-    plugins: [
-      nodePolyfills({
-        include: ['path', 'buffer'],
-      }),
-      config.mode !== 'test' && remixCloudflareDevProxy(),
-      remixVitePlugin({
-        future: {
-          v3_fetcherPersist: true,
-          v3_relativeSplatPath: true,
-          v3_throwAbortReason: true,
-        },
-      }),
-      UnoCSS(),
-      tsconfigPaths(),
-      chrome129IssuePlugin(),
-      config.mode === 'production' && optimizeCssModules({ apply: 'build' }),
-    ],
+      plugins: [
+        nodePolyfills({
+          include: ['path', 'buffer'],
+        }),
+        config.mode !== 'test' && remixCloudflareDevProxy(),
+        remixVitePlugin({
+          future: {
+            v3_fetcherPersist: true,
+            v3_relativeSplatPath: true,
+            v3_throwAbortReason: true,
+          },
+        }),
+        UnoCSS(),
+        tsconfigPaths(),
+        chrome129IssuePlugin(),
+        chromeDevToolsPlugin(),
+        config.mode === 'production' && optimizeCssModules({ apply: 'build' }),
+      ],
   };
 });
 
@@ -50,6 +51,26 @@ function chrome129IssuePlugin() {
           }
         }
 
+        next();
+      });
+    },
+  };
+}
+
+function chromeDevToolsPlugin() {
+  return {
+    name: 'chromeDevToolsPlugin',
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url === '/.well-known/appspecific/com.chrome.devtools.json') {
+          res.setHeader('content-type', 'application/json');
+          res.end(JSON.stringify({
+            "name": "Bolt DevTools Configuration",
+            "description": "Configuration for Chrome DevTools integration",
+            "version": "1.0"
+          }));
+          return;
+        }
         next();
       });
     },
